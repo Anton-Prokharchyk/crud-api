@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import Fastify from 'fastify';
+import fastifyEnv from '@fastify/env'
 
 
 const isValidUUID = (uuid) => {
@@ -16,8 +17,24 @@ const fastify = Fastify({
     logger: true
 })
 
+const schema = {
+  type: 'object',
+  properties: {
+    PORT: { type: 'string', default: '3000' },
+  }
+}
+
+const options = {
+    schema,
+    dotenv: true
+}
+
+await fastify.register(fastifyEnv, options)
+
+console.log('Server Port:', fastify.config.PORT)
+
 fastify.get('/api/products', async (request, reply) => {
-    reply.status(200).send(db)
+    reply.status(200).send(db);
 })
 fastify.post('/api/products', async ({body}, reply) => {
     if(!body) return reply.status(400).send('Missing body');
@@ -63,10 +80,10 @@ fastify.setErrorHandler((error, request, reply) => {
 
 const start = async () => {
   try {
-    await fastify.listen({ port: 3000 })
+    await fastify.listen({ port: 3000 });
   } catch (err) {
     fastify.log.error(err)
     process.exit(1)
-  }
-}
+  };
+};
 start();
