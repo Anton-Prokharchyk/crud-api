@@ -1,6 +1,6 @@
+import fastifyEnv from '@fastify/env';
 import { randomUUID } from 'crypto';
 import Fastify from 'fastify';
-import fastifyEnv from '@fastify/env'
 
 
 const isValidUUID = (uuid) => {
@@ -19,6 +19,7 @@ const fastify = Fastify({
 
 const schema = {
   type: 'object',
+  required: ['PORT'],
   properties: {
     PORT: { type: 'string', default: '3000' },
   }
