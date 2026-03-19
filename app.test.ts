@@ -96,7 +96,7 @@ describe("Products API", () => {
     test("should delete product successfully", async () => {
     
     let response = await app.inject({
-      method: "delete",
+      method: "DELETE",
       url: `/api/products/${createdProduct.id}`
     });
 
