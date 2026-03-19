@@ -3,10 +3,17 @@ import { randomUUID } from 'crypto';
 import Fastify from 'fastify';
 import { z } from 'zod';
 
-type UUID = `${string}-${string}-${string}-${string}-${string}`;
+interface AppConfig {
+  PORT: string;
+  NODE_ENV: string;
+}
 
-
-type Product = {
+declare module 'fastify' {
+  interface FastifyInstance {
+    config: AppConfig;
+  }
+}
+export type Product = {
   id: UUID;
   name: string;
   description: string;
@@ -15,26 +22,18 @@ type Product = {
   inStock: boolean;
 }
 
+type UUID = `${string}-${string}-${string}-${string}-${string}`;
+
 type CreateProductDto = Omit<Product, 'id'>;
 type UpdateProductDto = CreateProductDto;
-
 const isValidUUID = (uuid: UUID) => {
     const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     return regex.test(uuid);
 }
-
 const db: Product[] = [
     {id: randomUUID(), name: 'product1',  description: 'description1', price: 100, category: 'books', inStock: true},
     {id: randomUUID(), name: 'product2',  description: 'description2', price: 100, category: 'books', inStock: true}
 ];
-
-const fastify = Fastify({
-    logger: true
-})
-// .withTypeProvider<ZodTypeProvider>();
-
-// fastify.setValidatorCompiler(validatorCompiler);
-// fastify.setSerializerCompiler(serializerCompiler);
 
 const Category = z.enum([
   'books',
@@ -68,33 +67,14 @@ name: z.any()
 
 const UpdateProductSchema = CreateProductSchema.extend({});
 
-interface AppConfig {
-  PORT: string;
-  NODE_ENV: string;
-}
 
-declare module 'fastify' {
-  interface FastifyInstance {
-    config: AppConfig;
-  }
-}
+export const buildServer = () => {
 
-const schema = {
-  type: 'object',
-  required: ['PORT'],
-  properties: {
-    PORT: { type: 'string', default: '4000' },
-  }
-}
 
-const options = {
-    schema,
-    dotenv: true
-}
 
-await fastify.register(fastifyEnv, options)
-
-const PORT = Number(fastify.config.PORT);
+const fastify = Fastify({
+    logger: true
+})
 
 fastify.get('/api/products', async (request, reply): Promise<void> => {
     return reply.status(200).send(db);
@@ -124,7 +104,7 @@ fastify.put<{ Body: UpdateProductDto, Params: { id: UUID } }>('/api/products/:id
     if(itemIndex < 0) return reply.status(404).send('Product not found');
     const updatedItem = { id, ...body };
     db[itemIndex] = updatedItem;
-    return reply.status(200).send({ updatedItem });
+    return reply.status(200).send(updatedItem);
 })
 fastify.delete<{Params: { id: UUID }}>('/api/products/:id', async ({ params: { id }}, reply) => {
     if(!isValidUUID(id)) return reply.status(400).send('Invalid UUID');
@@ -152,12 +132,30 @@ fastify.setErrorHandler((error, request, reply) => {
     message: 'Internal Server Error'
   });
 });
-
+return fastify;
+};
 const start = async () => {
   try {
+    
+    const fastify = buildServer();
+    const schema = {
+  type: 'object',
+  required: ['PORT'],
+  properties: {
+    PORT: { type: 'string', default: '4000' },
+  }
+}
+
+const options = {
+    schema,
+    dotenv: true
+}
+
+    await fastify.register(fastifyEnv, options)
+    const PORT = Number(fastify.config.PORT);
     await fastify.listen({ port: PORT });
   } catch (err) {
-    fastify.log.error(err)
+    console.error(err)
     process.exit(1)
   };
 };
