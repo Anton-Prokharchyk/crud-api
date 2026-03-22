@@ -13,13 +13,13 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "index.js",
+  "main": "main.ts",
   "scripts": {
     "build": "tsc",
-    "start:dev": "nodemon --exec tsx index.ts",
-    "start:prod": "npm run build && node dist/index.js",
-    "test": "jest --runInBand"
-
+    "start:dev": "nodemon --exec tsx main.ts",
+    "start:prod": "npm run build && node dist/main.js",
+    "start:multi": "npm run build && node dist/cluster.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
 
   },
   "dependencies": {

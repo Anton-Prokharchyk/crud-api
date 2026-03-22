@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 
-import { buildServer, Product } from "./index";
+import { buildServer } from "./server.js";
 
 
 describe("Products API", () => {
     let app: FastifyInstance;
-    let createdProduct: Product;
+    let createdProduct: any;
     const createProductBody = {
         name: "Test",
         description: "Test desc",
