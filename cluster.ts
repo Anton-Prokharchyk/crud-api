@@ -9,9 +9,6 @@ if (cluster.isPrimary) {
   const cpuCount = availableParallelism() - 1;
   const workers: number[] = [];
   let current = 0;
-
-  console.log(`Primary started. Spawning ${cpuCount} workers...`);
-
   for (let i = 1; i <= cpuCount; i++) {
     const workerPort = PORT + i;
     const worker = cluster.fork({ WORKER_PORT: workerPort });
