@@ -1,9 +1,19 @@
-install deps:  "npm i"
+## install deps:
 
-run dev mode: "npm run start:dev"
+  "npm i"
 
-run prod mode: "npm run start:prod"
+## run dev mode:
 
-run tests: "npm run test"
+ "npm run start:dev"
 
-build app: "npm run build"
+## run prod mode:
+
+ "npm run start:prod"
+
+## run tests:
+
+ "npm run test"
+
+## build app:
+
+ "npm run build"
