@@ -30,8 +30,8 @@ const isValidUUID = (uuid: UUID) => {
     return regex.test(uuid);
 }
 const db: Product[] = [
-    {id: randomUUID(), name: 'product1',  description: 'description1', price: 100, category: 'books', inStock: true},
-    {id: randomUUID(), name: 'product2',  description: 'description2', price: 100, category: 'books', inStock: true}
+    {id: randomUUID(), name: 'product1',  description: 'description1', price: 10, category: 'books', inStock: true},
+    {id: randomUUID(), name: 'product2',  description: 'description2', price: 10, category: 'books', inStock: true}
 ];
 
 const Category = z.enum([
@@ -68,8 +68,6 @@ const UpdateProductSchema = CreateProductSchema.extend({});
 
 
 export const buildServer = () => {
-
-
 
 const fastify = Fastify({
     logger: true
